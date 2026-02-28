@@ -1,0 +1,114 @@
+
+
+class InvalidAmountException extends Exception {
+    public InvalidAmountException(String message) {
+        super(message);
+    }
+}
+
+class ExceedsLimitException extends Exception {
+    public ExceedsLimitException(String message) {
+        super(message);
+    }
+}
+
+class InactiveAccountException extends Exception {
+    public InactiveAccountException(String message) {
+        super(message);
+    }
+}
+
+class InsufficientBalanceException extends Exception {
+    public InsufficientBalanceException(String message) {
+        super(message);
+    }
+}
+
+
+
+
+class BankAccount {
+
+    private double balance;
+    private boolean isActive;
+
+    public BankAccount(double balance, boolean isActive) {
+        this.balance = balance;
+        this.isActive = isActive;
+    }
+
+ 
+    private void validateAmount(double amount)
+            throws InvalidAmountException, ExceedsLimitException {
+
+        if (amount <= 0) {
+            throw new InvalidAmountException("Amount must be greater than zero.");
+        }
+
+        if (amount > 50000) {
+            throw new ExceedsLimitException("Withdrawal amount cannot exceed ₹50,000.");
+        }
+    }
+
+    
+    private void validateAccountStatus()
+            throws InactiveAccountException {
+
+        if (!isActive) {
+            throw new InactiveAccountException("Account is inactive.");
+        }
+    }
+
+ 
+    private void validateBalance(double amount)
+            throws InsufficientBalanceException {
+
+        if (amount > balance) {
+            throw new InsufficientBalanceException("Insufficient balance.");
+        }
+    }
+
+  
+    public void withdraw(double amount)
+            throws InvalidAmountException,
+                   ExceedsLimitException,
+                   InactiveAccountException,
+                   InsufficientBalanceException {
+
+        validateAmount(amount);          // may throw
+        validateAccountStatus();         // may throw
+        validateBalance(amount);         // may throw
+
+        balance -= amount;
+        System.out.println("Withdrawal successful. Remaining Balance: ₹" + balance);
+    }
+}
+
+
+
+
+public class BankApplication {
+
+    public static void main(String[] args) {
+
+        BankAccount account = new BankAccount(40000, true);
+
+        try {
+            account.withdraw(60000);  // Change amount to test different exceptions
+        }
+
+        
+        catch (InvalidAmountException |
+               ExceedsLimitException |
+               InactiveAccountException |
+               InsufficientBalanceException e) {
+
+            System.out.println("Transaction Failed: " + e.getMessage());
+        }
+
+        
+        finally {
+            System.out.println("Transaction process completed.");
+        }
+    }
+}
